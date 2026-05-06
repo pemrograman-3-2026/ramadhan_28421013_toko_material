@@ -1,0 +1,24 @@
+{
+  "name": "uts_pemro3_28421013_ramadhan",
+  "version": "1.0.0",
+  "description": "uts_pemro3_28421013_ramadhan_toko_mkaterial",
+  "license": "ISC",
+  "author": "ramadhan",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@prisma/adapter-mariadb": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "bcrypt": "^6.0.0",
+    "express": "^5.2.1",
+    "generate": "^0.14.0",
+    "mariadb": "^3.5.2"
+  },
+  "devDependencies": {
+    "dotenv": "^17.4.2",
+    "prisma": "^7.8.0"
+  }
+}

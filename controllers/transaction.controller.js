@@ -1,53 +1,75 @@
 import { prisma } from "../lib/prisma.js"
 
-export const createTransaction = async (req, res) => {
-    try {
-        const { customerId, items } = req.body
+export const create = async (req, res) => {
+    const body = req.body
 
-        if (!customerId || !items || items.length === 0) {
-            return res.status(400).json({
-                message: "customerId dan items wajib diisi"
-            })
+    await prisma.transaction.create({
+        data: {
+            customerId: Number(body.customerId),
+            total: Number(body.total)
         }
+    })
 
-        const result = await prisma.$transaction(async (tx) => {
+    return res.json({
+        message: "Transaction added successfully"
+    })
+}
 
-            const newTransaction = await tx.transaction.create({
-                data: {
-                    customerId: parseInt(customerId)
-                }
-            })
+export const getById = async (req, res) => {
+    const id = Number(req.params.id)
 
-            for (const item of items) {
-                const product = await tx.product.findUnique({
-                    where: { id: parseInt(item.productId) }
-                })
+    const transaction = await prisma.transaction.findUnique({
+        where: {
+            id
+        },
+        include: {
+            customer: true,
+            details: true
+        }
+    })
 
-                if (!product) {
-                    throw new Error(`Product ID ${item.productId} tidak ditemukan`)
-                }
+    return res.json(transaction)
+}
 
-                await tx.transactionDetail.create({
-                    data: {
-                        transactionId: newTransaction.id,
-                        productId: product.id,
-                        qty: parseInt(item.qty)
-                    }
-                })
-            }
+export const getALL = async (req, res) => {
+    const transaction = await prisma.transaction.findMany({
+        include: {
+            customer: true
+        }
+    })
 
-            return newTransaction
-        })
+    return res.json(transaction)
+}
 
-        res.json({
-            message: "Transaction Successfully Created",
-            data: result
-        })
 
-    } catch (error) {
-        res.status(500).json({
-            message: "Error",
-            error: error.message
-        })
-    }
+export const update = async (req, res) => {
+    const id = Number(req.params.id)
+
+    await prisma.transaction.update({
+        where: {
+            id
+        },
+        data: {
+            customerId: Number(req.body.customerId),
+            total: Number(req.body.total)
+        }
+    })
+
+    return res.json({
+        message: "Data has been updated"
+    })
+}
+
+export const deleteTransaction = async (req, res) => {
+    const id = Number(req.params.id)
+
+    await prisma.transaction.delete({
+        where: {
+            id: id
+        }
+    })
+
+    return res.json({
+        message:'Data has been deleted'
+    })
 }
